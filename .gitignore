@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+/output/
+/catalog-sync
+.DS_Store
+/.sandbox/

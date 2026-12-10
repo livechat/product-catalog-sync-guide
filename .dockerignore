@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+output
+catalog-sync
+PLAN.md
+GLOSSARY.md
+.sandbox
+testdata

@@ -1,0 +1,15 @@
+services:
+  catalog-sync:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    # Loopback only: cloudflared (or another proxy) on the host forwards public HTTPS here.
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - catalog-output:/app/output
+      - catalog-state:/app/state
+
+volumes:
+  catalog-output:
+  catalog-state:

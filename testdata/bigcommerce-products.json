@@ -1,0 +1,207 @@
+[
+  {
+    "id": "bigcommerce-product-101",
+    "title": "Ceramic Mug",
+    "description": "Ceramic mug \u0026 saucer.",
+    "url": "https://store.example.com/ceramic-mug/",
+    "currency": "USD",
+    "categories": [
+      "Home"
+    ],
+    "images": [
+      {
+        "url": "https://cdn.example.com/mug.jpg",
+        "alt_text": "Front view"
+      },
+      {
+        "url": "https://cdn.example.com/mug-side.jpg",
+        "alt_text": "Side view"
+      }
+    ],
+    "attributes": [
+      {
+        "key": "sku",
+        "value": "MUG-1"
+      },
+      {
+        "key": "type",
+        "value": "physical"
+      }
+    ],
+    "variants": [
+      {
+        "id": "bigcommerce-variant-201",
+        "sku": "MUG-1",
+        "available": true,
+        "price": 12.5
+      }
+    ]
+  },
+  {
+    "id": "bigcommerce-product-102",
+    "title": "Logo T-Shirt",
+    "description": "Soft cotton tee.",
+    "url": "https://store.example.com/logo-t-shirt/",
+    "currency": "USD",
+    "categories": [
+      "Apparel",
+      "Gifts"
+    ],
+    "images": [
+      {
+        "url": "https://cdn.example.com/tee.jpg"
+      }
+    ],
+    "attributes": [
+      {
+        "key": "sku",
+        "value": "TEE"
+      },
+      {
+        "key": "type",
+        "value": "physical"
+      }
+    ],
+    "variants": [
+      {
+        "id": "bigcommerce-variant-202",
+        "sku": "TEE-S-RED",
+        "options": {
+          "Color": "Red",
+          "Size": "S"
+        },
+        "available": true,
+        "price": 19.99
+      },
+      {
+        "id": "bigcommerce-variant-203",
+        "sku": "TEE-M-RED",
+        "options": {
+          "Color": "Red",
+          "Size": "M"
+        },
+        "available": false,
+        "price": 21.99
+      },
+      {
+        "id": "bigcommerce-variant-204",
+        "sku": "TEE-L-BLUE",
+        "options": {
+          "Color": "Blue",
+          "Size": "L"
+        },
+        "available": true,
+        "price": 24.99
+      }
+    ]
+  },
+  {
+    "id": "bigcommerce-product-103",
+    "title": "Gift Card Preorder",
+    "description": "Digital gift card.",
+    "url": "https://store.example.com/gift-card/",
+    "currency": "USD",
+    "categories": [
+      "Gifts"
+    ],
+    "images": [
+      {
+        "url": "https://cdn.example.com/card.jpg",
+        "alt_text": "Card"
+      }
+    ],
+    "attributes": [
+      {
+        "key": "type",
+        "value": "digital"
+      }
+    ],
+    "variants": [
+      {
+        "id": "bigcommerce-variant-205",
+        "available": true,
+        "price": 50
+      }
+    ]
+  },
+  {
+    "id": "bigcommerce-product-104",
+    "title": "Notebook Set",
+    "description": "Two notebooks.",
+    "url": "https://store.example.com/notebook-set/",
+    "currency": "USD",
+    "categories": [
+      "Home"
+    ],
+    "images": [
+      {
+        "url": "https://cdn.example.com/nb.jpg",
+        "alt_text": "Notebook"
+      }
+    ],
+    "attributes": [
+      {
+        "key": "sku",
+        "value": "NB"
+      },
+      {
+        "key": "type",
+        "value": "physical"
+      }
+    ],
+    "variants": [
+      {
+        "id": "bigcommerce-variant-206",
+        "sku": "NB-A5",
+        "options": {
+          "Size": "A5"
+        },
+        "available": true,
+        "price": 9
+      },
+      {
+        "id": "bigcommerce-variant-207",
+        "sku": "NB-A4",
+        "options": {
+          "Size": "A4"
+        },
+        "available": false,
+        "price": 11
+      }
+    ]
+  },
+  {
+    "id": "bigcommerce-product-106",
+    "title": "Retired Poster",
+    "description": "No longer sold.",
+    "url": "https://store.example.com/retired-poster/",
+    "currency": "USD",
+    "categories": [
+      "Home"
+    ],
+    "images": [
+      {
+        "url": "https://cdn.example.com/poster.jpg",
+        "alt_text": "Poster"
+      }
+    ],
+    "attributes": [
+      {
+        "key": "sku",
+        "value": "POST"
+      },
+      {
+        "key": "type",
+        "value": "physical"
+      }
+    ],
+    "variants": [
+      {
+        "id": "bigcommerce-variant-209",
+        "sku": "POST",
+        "available": false,
+        "price": 5
+      }
+    ]
+  }
+]

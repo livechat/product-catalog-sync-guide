@@ -1,0 +1,342 @@
+{
+  "store": {
+    "secure_url": "https://store.example.com",
+    "currency": "USD"
+  },
+  "categories": [
+    {
+      "category_id": 1,
+      "name": "Apparel"
+    },
+    {
+      "category_id": 2,
+      "name": "Home"
+    },
+    {
+      "category_id": 3,
+      "name": "Gifts"
+    }
+  ],
+  "products": [
+    {
+      "id": 101,
+      "name": "Ceramic Mug",
+      "description": "<p>Ceramic mug &amp; saucer.</p>",
+      "type": "physical",
+      "sku": "MUG-1",
+      "is_visible": true,
+      "availability": "available",
+      "inventory_tracking": "none",
+      "inventory_level": 0,
+      "categories": [
+        2
+      ],
+      "custom_url": {
+        "url": "/ceramic-mug/",
+        "is_customized": false
+      },
+      "date_modified": "2025-01-15T00:03:17+00:00",
+      "variants": [
+        {
+          "id": 201,
+          "sku": "MUG-1",
+          "inventory_level": 0,
+          "purchasing_disabled": false,
+          "option_values": [],
+          "calculated_price": 12.5
+        }
+      ],
+      "images": [
+        {
+          "url_standard": "https://cdn.example.com/mug-side.jpg",
+          "description": "Side view",
+          "is_thumbnail": false,
+          "sort_order": 1
+        },
+        {
+          "url_standard": "https://cdn.example.com/mug.jpg",
+          "description": "Front view",
+          "is_thumbnail": true,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "name": "Logo T-Shirt",
+      "description": "<p>Soft <b>cotton</b> tee.</p>",
+      "type": "physical",
+      "sku": "TEE",
+      "is_visible": true,
+      "availability": "available",
+      "inventory_tracking": "variant",
+      "inventory_level": 0,
+      "categories": [
+        1,
+        3
+      ],
+      "custom_url": {
+        "url": "/logo-t-shirt/",
+        "is_customized": false
+      },
+      "date_modified": "2025-01-15T00:03:17+00:00",
+      "variants": [
+        {
+          "id": 202,
+          "sku": "TEE-S-RED",
+          "inventory_level": 5,
+          "purchasing_disabled": false,
+          "option_values": [
+            {
+              "option_display_name": "Size",
+              "label": "S"
+            },
+            {
+              "option_display_name": "Color",
+              "label": "Red"
+            }
+          ],
+          "calculated_price": 19.99
+        },
+        {
+          "id": 203,
+          "sku": "TEE-M-RED",
+          "inventory_level": 0,
+          "purchasing_disabled": false,
+          "option_values": [
+            {
+              "option_display_name": "Size",
+              "label": "M"
+            },
+            {
+              "option_display_name": "Color",
+              "label": "Red"
+            }
+          ],
+          "calculated_price": 21.99
+        },
+        {
+          "id": 204,
+          "sku": "TEE-L-BLUE",
+          "inventory_level": 3,
+          "purchasing_disabled": false,
+          "option_values": [
+            {
+              "option_display_name": "Size",
+              "label": "L"
+            },
+            {
+              "option_display_name": "Color",
+              "label": "Blue"
+            }
+          ],
+          "calculated_price": 24.99
+        }
+      ],
+      "images": [
+        {
+          "url_standard": "https://cdn.example.com/tee.jpg",
+          "description": "",
+          "is_thumbnail": true,
+          "sort_order": 0
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "name": "Gift Card Preorder",
+      "description": "<p>Digital gift card.</p>",
+      "type": "digital",
+      "sku": "",
+      "is_visible": true,
+      "availability": "preorder",
+      "inventory_tracking": "product",
+      "inventory_level": 10,
+      "categories": [
+        3
+      ],
+      "custom_url": {
+        "url": "/gift-card/",
+        "is_customized": false
+      },
+      "date_modified": "2025-01-15T00:03:17+00:00",
+      "variants": [
+        {
+          "id": 205,
+          "sku": "",
+          "inventory_level": 0,
+          "purchasing_disabled": false,
+          "option_values": [],
+          "calculated_price": 50
+        }
+      ],
+      "images": [
+        {
+          "url_standard": "https://cdn.example.com/card.jpg",
+          "description": "Card",
+          "is_thumbnail": true,
+          "sort_order": 0
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "name": "Notebook Set",
+      "description": "<p>Two notebooks.</p>",
+      "type": "physical",
+      "sku": "NB",
+      "is_visible": true,
+      "availability": "available",
+      "inventory_tracking": "none",
+      "inventory_level": 0,
+      "categories": [
+        2
+      ],
+      "custom_url": {
+        "url": "/notebook-set/",
+        "is_customized": false
+      },
+      "date_modified": "2025-01-15T00:03:17+00:00",
+      "variants": [
+        {
+          "id": 206,
+          "sku": "NB-A5",
+          "inventory_level": 0,
+          "purchasing_disabled": false,
+          "option_values": [
+            {
+              "option_display_name": "Size",
+              "label": "A5"
+            }
+          ],
+          "calculated_price": 9
+        },
+        {
+          "id": 207,
+          "sku": "NB-A4",
+          "inventory_level": 0,
+          "purchasing_disabled": true,
+          "option_values": [
+            {
+              "option_display_name": "Size",
+              "label": "A4"
+            }
+          ],
+          "calculated_price": 11
+        }
+      ],
+      "images": [
+        {
+          "url_standard": "https://cdn.example.com/nb.jpg",
+          "description": "Notebook",
+          "is_thumbnail": true,
+          "sort_order": 0
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "name": "Hidden Lamp",
+      "description": "<p>Hidden.</p>",
+      "type": "physical",
+      "sku": "LAMP",
+      "is_visible": false,
+      "availability": "available",
+      "inventory_tracking": "none",
+      "inventory_level": 0,
+      "categories": [
+        2
+      ],
+      "custom_url": {
+        "url": "/hidden-lamp/",
+        "is_customized": false
+      },
+      "date_modified": "2025-01-15T00:03:17+00:00",
+      "variants": [
+        {
+          "id": 208,
+          "sku": "LAMP",
+          "inventory_level": 0,
+          "purchasing_disabled": false,
+          "option_values": [],
+          "calculated_price": 30
+        }
+      ],
+      "images": [
+        {
+          "url_standard": "https://cdn.example.com/lamp.jpg",
+          "description": "Lamp",
+          "is_thumbnail": true,
+          "sort_order": 0
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "name": "Retired Poster",
+      "description": "<p>No longer sold.</p>",
+      "type": "physical",
+      "sku": "POST",
+      "is_visible": true,
+      "availability": "disabled",
+      "inventory_tracking": "none",
+      "inventory_level": 0,
+      "categories": [
+        2
+      ],
+      "custom_url": {
+        "url": "/retired-poster/",
+        "is_customized": false
+      },
+      "date_modified": "2025-01-15T00:03:17+00:00",
+      "variants": [
+        {
+          "id": 209,
+          "sku": "POST",
+          "inventory_level": 0,
+          "purchasing_disabled": false,
+          "option_values": [],
+          "calculated_price": 5
+        }
+      ],
+      "images": [
+        {
+          "url_standard": "https://cdn.example.com/poster.jpg",
+          "description": "Poster",
+          "is_thumbnail": true,
+          "sort_order": 0
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "name": "Imageless Sticker",
+      "description": "<p>No pictures.</p>",
+      "type": "physical",
+      "sku": "STK",
+      "is_visible": true,
+      "availability": "available",
+      "inventory_tracking": "none",
+      "inventory_level": 0,
+      "categories": [
+        3
+      ],
+      "custom_url": {
+        "url": "/sticker/",
+        "is_customized": false
+      },
+      "date_modified": "2025-01-15T00:03:17+00:00",
+      "variants": [
+        {
+          "id": 210,
+          "sku": "STK",
+          "inventory_level": 0,
+          "purchasing_disabled": false,
+          "option_values": [],
+          "calculated_price": 1
+        }
+      ],
+      "images": []
+    }
+  ]
+}
