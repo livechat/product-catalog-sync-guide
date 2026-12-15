@@ -122,6 +122,7 @@ Filled from a live sandbox run: a BigCommerce sandbox store, a Text test organiz
 | Deleted product removed from Text | Pass, through the webhook sync. `product_count` 12 → 11. |
 | PAT scope that worked for DELETE | The documented `accounts--my:ro` scope was not checked separately from the PAT used. |
 | Measured staleness | See the table above. |
+| Upload into a catalog ID (2026-12-15) | Pass. Full sync through `POST /v1/catalogs/{catalog_id}/imports` with `TEXT_CATALOG_ID` empty: job `done`, 11 products skipped as unchanged, `failed_count` 0, into the organization's existing single catalog. Not run live: a changed product indexed through the new endpoint, and the several-catalogs and no-catalog paths, because Text has no endpoint to delete a catalog. |
 | Webhook registration | `register-webhooks` returned HTTP 422 while a new cloudflared quick-tunnel hostname was still propagating, and succeeded a minute later. |
 
 Automated tests use synthetic fixtures and loopback servers; see [testing](testing.md).
