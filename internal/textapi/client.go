@@ -18,7 +18,9 @@ import (
 
 type Client struct {
 	BaseURL, Auth string
-	HTTP          *http.Client
+	// CatalogID pins the catalog to sync (TEXT_CATALOG_ID); empty means the organization's only catalog.
+	CatalogID string
+	HTTP      *http.Client
 }
 
 type Job struct {
@@ -30,7 +32,11 @@ type Job struct {
 	Skipped *int   `json:"skipped_count"`
 }
 
-func (c *Client) Upload(ctx context.Context, data []byte) (string, error) {
+func (c *Client) Upload(ctx context.Context, catalogID string, data []byte) (string, error) {
+	if !validUUID(catalogID) {
+		return "", fmt.Errorf("invalid catalog UUID")
+	}
+
 	if len(data) > catalog.MaxFileSize {
 		return "", fmt.Errorf("catalog exceeds upload limit")
 	}
@@ -50,7 +56,7 @@ func (c *Client) Upload(ctx context.Context, data []byte) (string, error) {
 		return "", err
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(c.BaseURL, "/")+"/v1/catalogs/imports", &body)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(c.BaseURL, "/")+"/v1/catalogs/"+catalogID+"/imports", &body)
 	if err != nil {
 		return "", fmt.Errorf("create upload request")
 	}
@@ -148,29 +154,51 @@ func validUUID(s string) bool {
 	return true
 }
 
-func (c *Client) CatalogID(ctx context.Context) (string, bool, error) {
+// Catalog returns the catalog to sync: CatalogID when set, otherwise the organization's only catalog.
+// With create, an organization without a catalog gets one; found is false only when it has none and create is false.
+func (c *Client) Catalog(ctx context.Context, create bool) (id string, found bool, err error) {
+	if c.CatalogID != "" {
+		if !validUUID(c.CatalogID) {
+			return "", false, fmt.Errorf("TEXT_CATALOG_ID is not a valid UUID")
+		}
+
+		return c.CatalogID, true, nil
+	}
+
+	endpoint := strings.TrimRight(c.BaseURL, "/") + "/v1/catalogs"
+	header := http.Header{"Authorization": {"Basic " + c.Auth}}
+
 	var catalogs []struct {
 		ID string `json:"id"`
 	}
-	if err := httpapi.Get(
-		ctx,
-		c.HTTP,
-		strings.TrimRight(c.BaseURL, "/")+"/v1/catalogs",
-		http.Header{"Authorization": {"Basic " + c.Auth}},
-		&catalogs,
-	); err != nil {
+	if err := httpapi.Get(ctx, c.HTTP, endpoint, header, &catalogs); err != nil {
 		return "", false, fmt.Errorf("cannot list catalogs: %w", err)
 	}
 
-	if len(catalogs) == 0 {
+	switch {
+	case len(catalogs) > 1:
+		return "", false, fmt.Errorf("the Text organization has %d catalogs; set TEXT_CATALOG_ID to the one to sync", len(catalogs))
+	case len(catalogs) == 1:
+		id = catalogs[0].ID
+	case !create:
 		return "", false, nil
+	default:
+		// Sent once, never retried: a retry after a lost response would create a second catalog.
+		var created struct {
+			ID string `json:"catalog_id"`
+		}
+		if err := httpapi.Send(ctx, c.HTTP, http.MethodPost, endpoint, header, nil, &created); err != nil {
+			return "", false, fmt.Errorf("cannot create catalog: %w", err)
+		}
+
+		id = created.ID
 	}
 
-	if !validUUID(catalogs[0].ID) {
-		return "", false, fmt.Errorf("catalog list returned an invalid catalog ID")
+	if !validUUID(id) {
+		return "", false, fmt.Errorf("Text returned an invalid catalog ID")
 	}
 
-	return catalogs[0].ID, true, nil
+	return id, true, nil
 }
 
 func (c *Client) DeleteProduct(ctx context.Context, catalogID, productID string) error {

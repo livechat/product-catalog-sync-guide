@@ -55,6 +55,7 @@ Edit `.env`. It is ignored by Git. Empty values fall back to the defaults.
 | `BIGCOMMERCE_API_URL` | `https://api.bigcommerce.com` | Change only to point at a test server. |
 | `TEXT_BASIC_AUTH` | | Required except for dry runs and `register-webhooks`. `Base64(account_id:personal_access_token)`. |
 | `TEXT_PRODUCT_DIRECTORY_URL` | `https://api.text.com/product-directory` | Product Directory API base URL. |
+| `TEXT_CATALOG_ID` | | The catalog to sync, a UUID from `GET /v1/catalogs`. Required when the organization has more than one catalog. Empty uses the only catalog, or creates one on the first upload if there is none. |
 | `FULL_SYNC_INTERVAL` | `6h` | How often `serve` runs a full sync. |
 | `INCREMENTAL_SYNC_INTERVAL` | `15m` | How often `serve` runs an incremental sync. `0` disables it. |
 | `WEBHOOK_SECRET` | | Shared secret BigCommerce sends in `X-Webhook-Secret`. Empty disables the webhook endpoint. |
@@ -142,6 +143,8 @@ The sync never deletes because extraction failed: a listing error stops the run 
 ## State and first run
 
 State is the only record of what this service uploaded: product IDs plus the watermark of the last successful sync and the stock levels it listed. On the first run (no state file) nothing is deleted, so products that came into Text from another source are left alone. State lives in the `catalog-state` volume. If you lose it, the next run starts over as a first run and rebuilds state from the products still eligible, so products removed from the store before the loss stay in Text until you delete them by hand. Only products uploaded by this service are ever deleted. `docker compose down --volumes` removes it.
+
+State also records the Text catalog it belongs to. If `TEXT_CATALOG_ID` or `TEXT_BASIC_AUTH` later points at another catalog, every run stops with `the state file belongs to another Text catalog` before changing anything. Set the old catalog back, or delete the state volume (`docker compose down -v`) to fill the new catalog with a full upload; products already in the old catalog stay there.
 
 ## Logs, exit codes and failures
 

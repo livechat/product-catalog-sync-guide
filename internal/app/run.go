@@ -171,7 +171,7 @@ func storeClient(cfg config.Config) *bigcommerce.Client {
 func newRunner(cfg config.Config, log *slog.Logger) *catalogsync.Runner {
 	return &catalogsync.Runner{
 		Store:             storeClient(cfg),
-		Text:              &textapi.Client{BaseURL: cfg.TextURL, Auth: cfg.TextAuth, HTTP: httpapi.New(cfg.HTTPTimeout)},
+		Text:              &textapi.Client{BaseURL: cfg.TextURL, Auth: cfg.TextAuth, CatalogID: cfg.TextCatalogID, HTTP: httpapi.New(cfg.HTTPTimeout)},
 		StateFile:         cfg.StateFile,
 		PollInterval:      cfg.PollInterval,
 		ImportTimeout:     cfg.ImportTimeout,

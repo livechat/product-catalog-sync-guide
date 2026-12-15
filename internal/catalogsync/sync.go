@@ -53,6 +53,8 @@ type Result struct {
 	Uploaded, Invalid, Deleted, FailedCount int
 }
 
+var ErrCatalogChanged = errors.New("the state file belongs to another Text catalog; set TEXT_CATALOG_ID back to it, or delete the state file to fill the new catalog with a full upload (products in the old catalog stay there)")
+
 var ErrMassDelete = errors.New("refusing to delete this many products from Text; if the removals are genuine, run once with --allow-mass-delete")
 
 // Run syncs the store to Text. Deletions run even when the upload failed; the watermark advances only when the upload (if any) and all deletions succeeded.
@@ -121,6 +123,26 @@ func (r *Runner) Run(ctx context.Context, req Request) (Result, error) {
 		return res, nil
 	}
 
+	catalogID, _, err := r.Text.Catalog(ctx, false)
+	if err != nil {
+		return res, err
+	}
+
+	// State lists what was uploaded to one catalog; used against another it would delete there and upload only changes.
+	if st.CatalogID != "" && st.CatalogID != catalogID {
+		r.Log.Error("text catalog changed", "state_catalog_id", st.CatalogID, "catalog_id", catalogID)
+
+		return res, ErrCatalogChanged
+	}
+
+	if catalogID == "" && len(products) > 0 {
+		if catalogID, _, err = r.Text.Catalog(ctx, true); err != nil {
+			return res, err
+		}
+	}
+
+	st.CatalogID = catalogID
+
 	// The guard compares against state as loaded, before this run's upload adds IDs.
 	stateCount := len(st.ProductIDs)
 	// A run that fetched every eligible product knows how many are valid; all invalid counts as none eligible.
@@ -132,7 +154,7 @@ func (r *Runner) Run(ctx context.Context, req Request) (Result, error) {
 	// A failed or unknown upload must not block removals; it only holds the watermark.
 	var uploadErr error
 	if len(products) > 0 {
-		uploadErr = r.upload(ctx, &st, products, &res)
+		uploadErr = r.upload(ctx, &st, catalogID, products, &res)
 		if uploadErr != nil && ctx.Err() != nil {
 			return res, uploadErr
 		}
@@ -160,7 +182,7 @@ func (r *Runner) Run(ctx context.Context, req Request) (Result, error) {
 	}
 
 	if len(stale) > 0 {
-		if err := r.deleteStale(ctx, &st, stale, &res); err != nil {
+		if err := r.deleteStale(ctx, &st, catalogID, stale, &res); err != nil {
 			return res, errors.Join(uploadErr, err)
 		}
 	}
@@ -197,7 +219,7 @@ func (r *Runner) Run(ctx context.Context, req Request) (Result, error) {
 }
 
 // upload records the IDs in state before sending, so a product that lands in Text after a lost response can still be deleted.
-func (r *Runner) upload(ctx context.Context, st *state.State, products []catalog.Product, res *Result) error {
+func (r *Runner) upload(ctx context.Context, st *state.State, catalogID string, products []catalog.Product, res *Result) error {
 	data, err := catalog.Encode(products)
 	if err != nil {
 		return err
@@ -211,7 +233,7 @@ func (r *Runner) upload(ctx context.Context, st *state.State, products []catalog
 		return err
 	}
 
-	id, err := r.Text.Upload(ctx, data)
+	id, err := r.Text.Upload(ctx, catalogID, data)
 	if err != nil {
 		return err
 	}
@@ -254,12 +276,8 @@ func (r *Runner) upload(ctx context.Context, st *state.State, products []catalog
 }
 
 // deleteStale deletes stale products from Text and drops each from state once it is gone.
-func (r *Runner) deleteStale(ctx context.Context, st *state.State, stale []string, res *Result) error {
-	catalogID, found, err := r.Text.CatalogID(ctx)
-	if err != nil {
-		return err
-	}
-
+func (r *Runner) deleteStale(ctx context.Context, st *state.State, catalogID string, stale []string, res *Result) error {
+	found := catalogID != ""
 	if !found {
 		r.Log.Warn("no Text catalog; dropping stale products from state (check TEXT_BASIC_AUTH points at the right organization)", "stale_count", len(stale))
 	}

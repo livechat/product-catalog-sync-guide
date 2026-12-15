@@ -21,7 +21,7 @@ const (
 )
 
 type Server struct {
-	// CatalogID is listed by GET /v1/catalogs; empty means no catalog ([]).
+	// CatalogID is listed by GET /v1/catalogs; empty means no catalog ([]) until POST /v1/catalogs creates DefaultCatalogID.
 	CatalogID string
 	// Status and FailedCount are the outcome every import job reports.
 	Status      string
@@ -30,6 +30,7 @@ type Server struct {
 	FailDelete map[string]bool
 
 	mu       sync.Mutex
+	created  int
 	uploads  [][]catalog.Product
 	deleted  []string
 	requests int
@@ -55,6 +56,14 @@ func (s *Server) Uploads() [][]catalog.Product {
 	defer s.mu.Unlock()
 
 	return append([][]catalog.Product(nil), s.uploads...)
+}
+
+// Created returns the number of POST /v1/catalogs calls so far.
+func (s *Server) Created() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.created
 }
 
 // Deleted returns the product IDs deleted so far, in order.
@@ -95,7 +104,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 
 		write(w, http.StatusOK, out)
-	case r.Method == http.MethodPost && path == "/v1/catalogs/imports":
+	case r.Method == http.MethodPost && path == "/v1/catalogs":
+		s.created++
+		s.CatalogID = DefaultCatalogID
+		write(w, http.StatusCreated, map[string]string{"catalog_id": s.CatalogID})
+	case r.Method == http.MethodPost && s.CatalogID != "" && path == "/v1/catalogs/"+s.CatalogID+"/imports":
 		f, _, err := r.FormFile("file")
 		if err != nil {
 			http.Error(w, "missing file", http.StatusBadRequest)

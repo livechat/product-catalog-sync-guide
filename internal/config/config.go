@@ -12,14 +12,17 @@ import (
 )
 
 type Config struct {
-	BigCommerceURL, StoreHash, AccessToken, TextURL, TextAuth, WebhookSecret, WebhookPublicURL, ListenAddr, StateFile string
+	BigCommerceURL, StoreHash, AccessToken, TextURL, TextAuth, TextCatalogID, WebhookSecret, WebhookPublicURL, ListenAddr, StateFile string
 
 	HTTPTimeout, PollInterval, ImportTimeout, FullInterval, IncrementalInterval, WebhookDebounce, WebhookMaxDelay time.Duration
 
 	MaxDeleteFraction float64
 }
 
-var storeHash = regexp.MustCompile(`^[a-z0-9]+$`)
+var (
+	storeHash   = regexp.MustCompile(`^[a-z0-9]+$`)
+	catalogUUID = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+)
 
 // Load reads the environment; requireText is false for runs that never contact Text (dry run, webhook registration).
 func Load(requireText bool) (Config, error) {
@@ -29,6 +32,7 @@ func Load(requireText bool) (Config, error) {
 		AccessToken:      os.Getenv("BIGCOMMERCE_ACCESS_TOKEN"),
 		TextURL:          env("TEXT_PRODUCT_DIRECTORY_URL", "https://api.text.com/product-directory"),
 		TextAuth:         os.Getenv("TEXT_BASIC_AUTH"),
+		TextCatalogID:    os.Getenv("TEXT_CATALOG_ID"),
 		WebhookSecret:    os.Getenv("WEBHOOK_SECRET"),
 		WebhookPublicURL: os.Getenv("WEBHOOK_PUBLIC_URL"),
 		ListenAddr:       env("LISTEN_ADDR", ":8080"),
@@ -83,6 +87,10 @@ func Load(requireText bool) (Config, error) {
 		account, token, ok := strings.Cut(string(raw), ":")
 		if e != nil || !ok || account == "" || token == "" {
 			return c, fmt.Errorf("TEXT_BASIC_AUTH must be Base64(account_id:personal_access_token)")
+		}
+
+		if c.TextCatalogID != "" && !catalogUUID.MatchString(c.TextCatalogID) {
+			return c, fmt.Errorf("TEXT_CATALOG_ID must be a catalog UUID from GET /v1/catalogs")
 		}
 	}
 

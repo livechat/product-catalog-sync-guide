@@ -128,6 +128,43 @@ func TestFullSyncUploadsAndRecordsState(t *testing.T) {
 	}
 }
 
+func TestFirstSyncCreatesCatalogOnce(t *testing.T) {
+	f := newFixture(t)
+	f.tx.CatalogID = ""
+
+	for range 2 {
+		if _, err := f.r.Run(context.Background(), Request{Mode: Full}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if n, up := f.tx.Created(), f.tx.Uploads(); n != 1 || len(up) != 2 {
+		t.Fatalf("created %d catalogs, %d uploads", n, len(up))
+	}
+
+	if s := f.load(t); s.CatalogID != texttest.DefaultCatalogID {
+		t.Fatalf("state catalog %q", s.CatalogID)
+	}
+}
+
+func TestCatalogChangeRefused(t *testing.T) {
+	f := newFixture(t)
+	old := state.State{ProductIDs: ids(101, 102, 103, 104, 105), Watermark: now.Add(-time.Hour), Inventory: listed(), CatalogID: "22222222-2222-4222-8222-222222222222"}
+	f.save(t, old)
+
+	if _, err := f.r.Run(context.Background(), Request{Mode: Full}); !errors.Is(err, ErrCatalogChanged) {
+		t.Fatalf("err = %v", err)
+	}
+
+	if len(f.tx.Uploads()) != 0 || len(f.tx.Deleted()) != 0 {
+		t.Fatalf("uploads %v deleted %v", f.tx.Uploads(), f.tx.Deleted())
+	}
+
+	if s := f.load(t); s.CatalogID != old.CatalogID || !s.Watermark.Equal(old.Watermark) {
+		t.Fatalf("state changed: %+v", s)
+	}
+}
+
 func TestIncrementalUploadsOnlyChanged(t *testing.T) {
 	f := newFixture(t)
 	watermark := time.Date(2025, 2, 1, 0, 0, 0, 0, time.UTC)

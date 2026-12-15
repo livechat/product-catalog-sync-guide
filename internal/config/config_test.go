@@ -7,7 +7,7 @@ import (
 
 var keys = []string{
 	"BIGCOMMERCE_API_URL", "BIGCOMMERCE_STORE_HASH", "BIGCOMMERCE_ACCESS_TOKEN",
-	"TEXT_PRODUCT_DIRECTORY_URL", "TEXT_BASIC_AUTH", "WEBHOOK_SECRET", "WEBHOOK_PUBLIC_URL",
+	"TEXT_PRODUCT_DIRECTORY_URL", "TEXT_BASIC_AUTH", "TEXT_CATALOG_ID", "WEBHOOK_SECRET", "WEBHOOK_PUBLIC_URL",
 	"LISTEN_ADDR", "STATE_FILE", "HTTP_TIMEOUT", "POLL_INTERVAL", "IMPORT_TIMEOUT",
 	"FULL_SYNC_INTERVAL", "INCREMENTAL_SYNC_INTERVAL", "WEBHOOK_DEBOUNCE", "WEBHOOK_MAX_DELAY",
 	"MAX_DELETE_FRACTION",
@@ -101,6 +101,21 @@ func TestLoadRejects(t *testing.T) {
 				t.Fatal("accepted")
 			}
 		})
+	}
+}
+
+func TestTextCatalogID(t *testing.T) {
+	setRequired(t)
+	t.Setenv("TEXT_BASIC_AUTH", "YWNjOnBhdA==")
+
+	t.Setenv("TEXT_CATALOG_ID", "123e4567-e89b-12d3-a456-426614174000")
+	if c, err := Load(true); err != nil || c.TextCatalogID != "123e4567-e89b-12d3-a456-426614174000" {
+		t.Fatalf("got %q %v", c.TextCatalogID, err)
+	}
+
+	t.Setenv("TEXT_CATALOG_ID", "not-a-uuid")
+	if _, err := Load(true); err == nil {
+		t.Fatal("invalid TEXT_CATALOG_ID accepted")
 	}
 }
 
