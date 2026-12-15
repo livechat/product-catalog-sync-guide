@@ -144,6 +144,8 @@ The sync never deletes because extraction failed: a listing error stops the run 
 
 State is the only record of what this service uploaded: product IDs plus the watermark of the last successful sync and the stock levels it listed. On the first run (no state file) nothing is deleted, so products that came into Text from another source are left alone. State lives in the `catalog-state` volume. If you lose it, the next run starts over as a first run and rebuilds state from the products still eligible, so products removed from the store before the loss stay in Text until you delete them by hand. Only products uploaded by this service are ever deleted. `docker compose down --volumes` removes it.
 
+State also records the Text catalog it belongs to. If `TEXT_CATALOG_ID` or `TEXT_BASIC_AUTH` later points at another catalog, every run stops with `the state file belongs to another Text catalog` before changing anything. Set the old catalog back, or delete the state volume (`docker compose down -v`) to fill the new catalog with a full upload; products already in the old catalog stay there.
+
 ## Logs, exit codes and failures
 
 Logs are JSON on stderr. Each import logs `job_id`, `status`, `total`, `indexed_count`, `failed_count` and `skipped_count`; sync summaries log `uploaded_count`, `invalid_count` and `deleted_count`.

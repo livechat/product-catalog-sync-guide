@@ -17,6 +17,8 @@ type State struct {
 	Watermark  time.Time `json:"watermark"`
 	// Inventory is the last listed product-level inventory_level per Text product ID; a control-panel stock edit leaves date_modified unchanged.
 	Inventory map[string]int `json:"inventory,omitempty"`
+	// CatalogID is the Text catalog the product IDs were uploaded to; empty in state written before it was recorded.
+	CatalogID string `json:"catalog_id,omitempty"`
 }
 
 var ErrLocked = errors.New("another catalog-sync process is using the state file; stop it first")
