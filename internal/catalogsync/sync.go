@@ -203,6 +203,11 @@ func (r *Runner) upload(ctx context.Context, st *state.State, products []catalog
 		return err
 	}
 
+	catalogID, _, err := r.Text.Catalog(ctx, true)
+	if err != nil {
+		return err
+	}
+
 	for _, p := range products {
 		st.ProductIDs = append(st.ProductIDs, p.ID)
 	}
@@ -211,7 +216,7 @@ func (r *Runner) upload(ctx context.Context, st *state.State, products []catalog
 		return err
 	}
 
-	id, err := r.Text.Upload(ctx, data)
+	id, err := r.Text.Upload(ctx, catalogID, data)
 	if err != nil {
 		return err
 	}
@@ -255,7 +260,7 @@ func (r *Runner) upload(ctx context.Context, st *state.State, products []catalog
 
 // deleteStale deletes stale products from Text and drops each from state once it is gone.
 func (r *Runner) deleteStale(ctx context.Context, st *state.State, stale []string, res *Result) error {
-	catalogID, found, err := r.Text.CatalogID(ctx)
+	catalogID, found, err := r.Text.Catalog(ctx, false)
 	if err != nil {
 		return err
 	}

@@ -55,6 +55,7 @@ Edit `.env`. It is ignored by Git. Empty values fall back to the defaults.
 | `BIGCOMMERCE_API_URL` | `https://api.bigcommerce.com` | Change only to point at a test server. |
 | `TEXT_BASIC_AUTH` | | Required except for dry runs and `register-webhooks`. `Base64(account_id:personal_access_token)`. |
 | `TEXT_PRODUCT_DIRECTORY_URL` | `https://api.text.com/product-directory` | Product Directory API base URL. |
+| `TEXT_CATALOG_ID` | | The catalog to sync, a UUID from `GET /v1/catalogs`. Required when the organization has more than one catalog. Empty uses the only catalog, or creates one on the first upload if there is none. |
 | `FULL_SYNC_INTERVAL` | `6h` | How often `serve` runs a full sync. |
 | `INCREMENTAL_SYNC_INTERVAL` | `15m` | How often `serve` runs an incremental sync. `0` disables it. |
 | `WEBHOOK_SECRET` | | Shared secret BigCommerce sends in `X-Webhook-Secret`. Empty disables the webhook endpoint. |

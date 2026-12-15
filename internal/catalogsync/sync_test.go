@@ -128,6 +128,21 @@ func TestFullSyncUploadsAndRecordsState(t *testing.T) {
 	}
 }
 
+func TestFirstSyncCreatesCatalogOnce(t *testing.T) {
+	f := newFixture(t)
+	f.tx.CatalogID = ""
+
+	for range 2 {
+		if _, err := f.r.Run(context.Background(), Request{Mode: Full}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if n, up := f.tx.Created(), f.tx.Uploads(); n != 1 || len(up) != 2 {
+		t.Fatalf("created %d catalogs, %d uploads", n, len(up))
+	}
+}
+
 func TestIncrementalUploadsOnlyChanged(t *testing.T) {
 	f := newFixture(t)
 	watermark := time.Date(2025, 2, 1, 0, 0, 0, 0, time.UTC)
